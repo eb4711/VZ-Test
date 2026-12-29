@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Im Land der verliebten Zahlen</title>
+
+  <!-- Google Fonts: Andika für Texte, Mali für Ziffern & Rechenzeichen (offene 4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Grund-Typografie */
+    html, body {
+      font-family: 'Andika', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Grundschulgerechte Ziffern und Rechenzeichen */
+    .font-num {
+      font-family: 'Mali', cursive;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Safe-Area Unterstützung für iPad / iOS */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    /* Sanfte Animationen */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-10vw); }
+      100% { transform: translateX(110vw); }
+    }
+    @keyframes heartFloat {
+      0% { transform: translateY(0) scale(0.9) rotate(-8deg); opacity: 0.7; }
+      50% { transform: translateY(-18px) scale(1.08) rotate(8deg); opacity: 1; }
+      100% { transform: translateY(-36px) scale(0.95) rotate(-6deg); opacity: 0.5; }
+    }
+    @keyframes correctBounce {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.08) rotate(-2deg); }
+      50% { transform: scale(1.04) rotate(2deg); }
+      75% { transform: scale(1.06) rotate(-1deg); }
+      100% { transform: scale(1); }
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px) rotate(-2deg); }
+      30% { transform: translateX(10px) rotate(2deg); }
+      45% { transform: translateX(-8px) rotate(-1deg); }
+      60% { transform: translateX(8px) rotate(1deg); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0.2; }
+    }
+
+    .animate-float-slow { animation: floatSlow 4s ease-in-out infinite; }
+    .animate-heart-float { animation: heartFloat 4.5s ease-in-out infinite; }
+    .animate-correct { animation: correctBounce 0.6s ease-in-out; }
+    .animate-wrong { animation: wrongShake 0.45s ease-in-out; }
+    .cloud-1 { animation: driftCloud 38s linear infinite; }
+    .cloud-2 { animation: driftCloud 52s linear infinite; animation-delay: -20s; }
+    .confetti-piece {
+      position: fixed;
+      top: -24px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* 3D-Touch-Buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* Dezenter Scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.35); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-gradient-to-b from-sky-200 via-emerald-50 to-emerald-100 text-slate-800 transition-colors duration-300">
+
+  <!-- ===================== OBERE NAVIGATIONSLEISTE (nicht auf Startbildschirm) ===================== -->
+  <header id="top-nav" class="hidden shrink-0 w-full bg-emerald-600 text-white shadow-md z-30 safe-top transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Links: Haus, Weg, Trophäen, Rotes Kreuz -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="nav-home" type="button" title="Auswahl"
+          class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 hover:bg-white/30 border-2 border-white/40 flex items-center justify-center text-xl sm:text-2xl shadow-sm">
+          🏠
+        </button>
+        <button id="nav-map" type="button" title="Level-Weg"
+          class="hidden btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 hover:bg-white/30 border-2 border-white/40 flex items-center justify-center text-xl sm:text-2xl shadow-sm">
+          🗺️
+        </button>
+        <button id="nav-trophies" type="button" title="Trophäen"
+          class="btn-3d h-11 sm:h-12 px-3 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-amber-200 flex items-center gap-1.5 font-bold shadow-sm">
+          <span class="text-lg sm:text-xl">🏆</span>
+          <span id="nav-trophy-count" class="font-num text-lg sm:text-xl leading-none">0</span>
+        </button>
+        <button id="nav-exit" type="button" title="Beenden"
+          class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500 hover:bg-rose-600 border-2 border-rose-300 flex items-center justify-center text-xl sm:text-2xl font-bold text-white shadow-sm">
+          ✕
+        </button>
+      </div>
+
+      <!-- Rechts: Ton an/aus, Sterne, Punkte -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="nav-sound" type="button" title="Ton an/aus"
+          class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 hover:bg-white/30 border-2 border-white/40 flex items-center justify-center text-xl sm:text-2xl shadow-sm">
+          🔊
+        </button>
+        <div class="h-11 sm:h-12 px-3 sm:px-4 rounded-2xl bg-black/15 border-2 border-white/25 flex items-center gap-1.5 shadow-inner">
+          <span class="text-lg sm:text-xl">⭐</span>
+          <span id="nav-stars" class="font-num text-lg sm:text-xl font-bold leading-none">0</span>
+        </div>
+        <div class="h-11 sm:h-12 px-3 sm:px-4 rounded-2xl bg-black/15 border-2 border-white/25 flex items-center gap-1.5 shadow-inner">
+          <span class="text-lg sm:text-xl">💎</span>
+          <span id="nav-points" class="font-num text-lg sm:text-xl font-bold leading-none">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== HAUPTBEREICH ===================== -->
+  <main id="main-area" class="relative flex-1 min-h-0 w-full overflow-hidden">
+
+    <!-- ========== ANSICHT 1: STARTBILDSCHIRM ========== -->
+    <section id="view-start" class="relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-200">
+      <!-- Dekorative Wolken -->
+      <div class="pointer-events-none absolute top-6 left-0 cloud-1 opacity-90">
+        <svg width="150" height="60" viewBox="0 0 150 60" fill="none">
+          <ellipse cx="45" cy="38" rx="35" ry="18" fill="white"/>
+          <ellipse cx="80" cy="28" rx="38" ry="22" fill="white"/>
+          <ellipse cx="112" cy="38" rx="28" ry="16" fill="white"/>
+        </svg>
+      </div>
+      <div class="pointer-events-none absolute top-20 left-0 cloud-2 opacity-75">
+        <svg width="120" height="48" viewBox="0 0 120 48" fill="none">
+          <ellipse cx="36" cy="30" rx="28" ry="14" fill="white"/>
+          <ellipse cx="64" cy="22" rx="30" ry="18" fill="white"/>
+          <ellipse cx="90" cy="30" rx="22" ry="12" fill="white"/>
+        </svg>
+      </div>
+
+      <!-- Sonne -->
+      <div class="pointer-events-none absolute top-6 right-8 sm:right-14 animate-float-slow">
+        <svg width="88" height="88" viewBox="0 0 88 88" fill="none">
+          <circle cx="44" cy="44" r="24" fill="#FDE047" stroke="#FACC15" stroke-width="4"/>
+          <g stroke="#FDE047" stroke-width="5" stroke-linecap="round">
+            <line x1="44" y1="6" x2="44" y2="14"/>
+            <line x1="44" y1="74" x2="44" y2="82"/>
+            <line x1="6" y1="44" x2="14" y2="44"/>
+            <line x1="74" y1="44" x2="82" y2="44"/>
+            <line x1="17" y1="17" x2="23" y2="23"/>
+            <line x1="65" y1="65" x2="71" y2="71"/>
+            <line x1="71" y1="17" x2="65" y2="23"/>
+            <line x1="23" y1="65" x2="17" y2="71"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Schwebende Herzen -->
+      <div class="pointer-events-none absolute top-1/4 left-10 text-3xl animate-heart-float" style="animation-delay: 0s;">💖</div>
+      <div class="pointer-events-none absolute top-1/3 right-1/4 text-2xl animate-heart-float" style="animation-delay: 1.3s;">💙</div>
+      <div class="pointer-events-none absolute bottom-1/3 left-1/3 text-2xl animate-heart-float" style="animation-delay: 2.2s;">❤️</div>
+
+      <!-- Sanfte Hügel-Kulisse -->
+      <svg class="pointer-events-none absolute bottom-0 left-0 w-full h-44 sm:h-56" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#86efac" d="M0,192L80,181.3C160,171,320,149,480,160C640,171,800,213,960,218.7C1120,224,1280,192,1360,176L1440,160L1440,320L0,320Z"></path>
+        <path fill="#4ade80" d="M0,224L96,213.3C192,203,384,181,576,192C768,203,960,245,1152,240C1344,235,1440,181,1440,181L1440,320L0,320Z"></path>
+        <path fill="#22c55e" d="M0,272L120,256C240,240,480,208,720,224C960,240,1200,288,1320,288L1440,288L1440,320L0,320Z"></path>
+      </svg>
+
+      <!-- Zweispaltiges Layout: Links Fina, Rechts Titel + Start + Code laden -->
+      <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-2 items-center gap-4 sm:gap-8">
+        <!-- Links: SVG-Begleitfigur Fina -->
+        <div class="flex flex-col items-center justify-center animate-float-slow">
+          <div class="relative w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80">
+            <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-xl" aria-label="Fina">
+              <ellipse cx="130" cy="238" rx="68" ry="12" fill="rgba(16,185,129,0.28)"/>
+              <ellipse cx="90" cy="64" rx="22" ry="50" transform="rotate(-14 90 64)" fill="#fb923c" stroke="#c2410c" stroke-width="5"/>
+              <ellipse cx="90" cy="66" rx="11" ry="32" transform="rotate(-14 90 66)" fill="#fecdd3"/>
+              <ellipse cx="170" cy="64" rx="22" ry="50" transform="rotate(14 170 64)" fill="#fb923c" stroke="#c2410c" stroke-width="5"/>
+              <ellipse cx="170" cy="66" rx="11" ry="32" transform="rotate(14 170 66)" fill="#fecdd3"/>
+              <g transform="translate(158, 72) rotate(14)">
+                <path d="M0,4 C-10,-8 -24,2 -14,14 L0,24 L14,14 C24,2 10,-8 0,4 Z" fill="#f43f5e" stroke="#be123c" stroke-width="3"/>
+                <circle cx="0" cy="8" r="4" fill="#ffe4e6"/>
+              </g>
+              <ellipse cx="130" cy="196" rx="56" ry="44" fill="#fb923c" stroke="#c2410c" stroke-width="5"/>
+              <ellipse cx="130" cy="200" rx="36" ry="30" fill="#fff7ed"/>
+              <path d="M130,192 C122,180 108,188 116,202 L130,214 L144,202 C152,188 138,180 130,192 Z" fill="#f43f5e"/>
+              <ellipse cx="86" cy="226" rx="18" ry="11" fill="#fed7aa" stroke="#c2410c" stroke-width="4"/>
+              <ellipse cx="174" cy="226" rx="18" ry="11" fill="#fed7aa" stroke="#c2410c" stroke-width="4"/>
+              <ellipse cx="130" cy="126" rx="64" ry="52" fill="#fb923c" stroke="#c2410c" stroke-width="5"/>
+              <path d="M74,132 Q102,116 130,136 Q158,116 186,132 Q178,172 130,174 Q82,172 74,132 Z" fill="#fff7ed"/>
+              <ellipse cx="105" cy="122" rx="11" ry="13" fill="#1e293b"/>
+              <circle cx="101" cy="117" r="4" fill="#ffffff"/>
+              <circle cx="109" cy="126" r="2" fill="#ffffff"/>
+              <ellipse cx="155" cy="122" rx="11" ry="13" fill="#1e293b"/>
+              <circle cx="151" cy="117" r="4" fill="#ffffff"/>
+              <circle cx="159" cy="126" r="2" fill="#ffffff"/>
+              <ellipse cx="86" cy="142" rx="10" ry="6" fill="#fda4af" opacity="0.75"/>
+              <ellipse cx="174" cy="142" rx="10" ry="6" fill="#fda4af" opacity="0.75"/>
+              <path d="M130,141 C126,135 119,139 123,145 L130,151 L137,145 C141,139 134,135 130,141 Z" fill="#e11d48"/>
+              <path d="M116,154 Q130,166 144,154" fill="none" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Rechts: Exakter App-Titel (ohne Untertitel/Begrüßung), Start-Button & Speichercode-Eingabe -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left gap-4 sm:gap-5">
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-rose-700 drop-shadow-sm tracking-tight leading-tight">
+            Im Land der verliebten Zahlen
+          </h1>
+
+          <button id="btn-start-app" type="button"
+            class="btn-3d w-full max-w-xs sm:max-w-sm py-4 sm:py-5 px-8 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white text-2xl sm:text-3xl font-bold border-4 border-emerald-200 shadow-lg flex items-center justify-center gap-3">
+            <span>Los geht’s!</span>
+            <span>💖</span>
+          </button>
+
+          <!-- Speichercode laden direkt unter dem Start-Button -->
+          <div class="w-full max-w-xs sm:max-w-sm bg-white/90 backdrop-blur-sm rounded-2xl p-3 border-2 border-emerald-300 shadow-md">
+            <div class="flex items-center gap-2">
+              <input id="start-code-input" type="text" placeholder="Speichercode (z. B. LZ-...)"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border-2 border-emerald-200 bg-white text-slate-800 font-num text-base focus:outline-none focus:border-emerald-500 uppercase" />
+              <button id="start-code-load-btn" type="button"
+                class="btn-3d shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold border-2 border-amber-300 text-sm sm:text-base shadow-sm">
+                Code laden
+              </button>
+            </div>
+            <p id="start-code-feedback" class="hidden mt-1.5 text-sm font-bold"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ANSICHT 2: MODUS-AUSWAHL (keine Überschrift/Frage, nur 3 große Karten) ========== -->
+    <section id="view-modes" class="hidden w-full h-full flex flex-col items-center justify-center px-4 py-4 sm:py-6">
+      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+
+        <!-- Karte 1: BLAU (Welche Zahl ist verliebt in …?) -->
+        <button type="button" data-mode="1"
+          class="mode-card btn-3d group flex flex-col items-center justify-between text-center p-5 sm:p-6 rounded-3xl bg-blue-50 hover:bg-blue-100 border-4 border-blue-500 shadow-lg min-h-[240px] sm:min-h-[280px] cursor-pointer">
+          <div class="flex items-center justify-center gap-2 bg-white px-4 py-3 rounded-2xl border-2 border-blue-300 shadow-inner">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-rose-100 border-2 border-rose-400 flex items-center justify-center font-num text-3xl sm:text-4xl font-bold text-rose-700">
+              4
+            </div>
+            <span class="text-2xl sm:text-3xl text-rose-500">❤️</span>
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-blue-100 border-2 border-blue-500 border-dashed flex items-center justify-center font-num text-3xl sm:text-4xl font-bold text-blue-700">
+              ?
+            </div>
+          </div>
+          <div class="my-3 text-xl sm:text-2xl font-bold text-blue-900 leading-snug">
+            Welche Zahl ist verliebt in …?
+          </div>
+          <div id="mode-1-progress" class="text-sm sm:text-base font-bold text-white bg-blue-600 px-4 py-1 rounded-full shadow-sm">
+            Level <span class="font-num">1</span>
+          </div>
+        </button>
+
+        <!-- Karte 2: LILA (Welches Paar ist verliebt?) -->
+        <button type="button" data-mode="2"
+          class="mode-card btn-3d group flex flex-col items-center justify-between text-center p-5 sm:p-6 rounded-3xl bg-purple-50 hover:bg-purple-100 border-4 border-purple-500 shadow-lg min-h-[240px] sm:min-h-[280px] cursor-pointer">
+          <div class="flex items-center justify-center gap-3 bg-white px-5 py-3 rounded-2xl border-2 border-purple-300 shadow-inner font-num text-3xl sm:text-4xl font-bold text-purple-800">
+            <span>3</span>
+            <span class="text-3xl sm:text-4xl">❤️</span>
+            <span>7</span>
+          </div>
+          <div class="my-3 text-xl sm:text-2xl font-bold text-purple-900 leading-snug">
+            Welches Paar ist verliebt?
+          </div>
+          <div id="mode-2-progress" class="text-sm sm:text-base font-bold text-white bg-purple-600 px-4 py-1 rounded-full shadow-sm">
+            Level <span class="font-num">1</span>
+          </div>
+        </button>
+
+        <!-- Karte 3: GRÜN (Wie viele fehlen bis 10?) -->
+        <button type="button" data-mode="3"
+          class="mode-card btn-3d group flex flex-col items-center justify-between text-center p-5 sm:p-6 rounded-3xl bg-emerald-50 hover:bg-emerald-100 border-4 border-emerald-500 shadow-lg min-h-[240px] sm:min-h-[280px] cursor-pointer">
+          <div class="flex flex-col items-center gap-2 bg-white px-4 py-2.5 rounded-2xl border-2 border-emerald-300 shadow-inner">
+            <div class="font-num text-2xl sm:text-3xl font-bold text-emerald-800">
+              7 + ? = 10
+            </div>
+            <!-- Mini-10er-Feld: 7 rote Herzen + 3 echte leere Felder -->
+            <div class="grid grid-cols-5 gap-1">
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white flex items-center justify-center text-xs leading-none">❤️</div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white"></div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white"></div>
+              <div class="w-5 h-5 rounded border border-slate-300 bg-white"></div>
+            </div>
+          </div>
+          <div class="my-3 text-xl sm:text-2xl font-bold text-emerald-900 leading-snug">
+            Wie viele fehlen bis <span class="font-num">10</span>?
+          </div>
+          <div id="mode-3-progress" class="text-sm sm:text-base font-bold text-white bg-emerald-600 px-4 py-1 rounded-full shadow-sm">
+            Level <span class="font-num">1</span>
+          </div>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ========== ANSICHT 3: LEVEL-PFAD (unendlich viele Level) ========== -->
+    <section id="view-map" class="hidden w-full h-full flex flex-col px-4 py-3 sm:py-5 overflow-hidden">
+      <div class="max-w-4xl w-full mx-auto flex flex-col h-full min-h-0">
+        <div class="flex items-center justify-between gap-3 mb-3 shrink-0">
+          <div class="flex items-center gap-3">
+            <button id="btn-speak-map" type="button" title="Vorlesen"
+              class="shrink-0 w-12 h-12 rounded-2xl border-2 border-amber-300 bg-transparent text-2xl flex items-center justify-center">
+              🔊
+            </button>
+            <h2 id="map-title" class="text-2xl sm:text-3xl font-bold text-blue-900">
+              Welche Zahl ist verliebt in …?
+            </h2>
+          </div>
+          <div id="map-badge" class="text-sm sm:text-base font-bold px-3 py-1.5 rounded-2xl bg-white/90 border-2 border-blue-300 text-blue-900 shadow-sm">
+            Level-Weg
+          </div>
+        </div>
+
+        <div id="map-scroll-container" class="flex-1 min-h-0 overflow-y-auto custom-scroll rounded-3xl bg-white/60 border-2 border-white/90 shadow-inner p-4 sm:p-6">
+          <div id="map-path-list" class="relative flex flex-col items-center gap-5 sm:gap-6 pb-8">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ANSICHT 4: SPIELANSICHT ========== -->
+    <section id="view-game" class="hidden w-full h-full flex flex-col px-3 sm:px-5 py-2 sm:py-3 overflow-hidden">
+      <div class="max-w-4xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-2 sm:gap-3">
+
+        <!-- Fortschrittsbalken für die 6 Aufgaben + Schatztruhe -->
+        <div id="game-progress-bar" class="shrink-0 flex items-center justify-between gap-2 bg-white/90 rounded-2xl px-3 sm:px-4 py-2 border-2 border-blue-300 shadow-sm">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span id="game-level-badge" class="font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-xl bg-blue-100 text-blue-900">
+              Level <span class="font-num">1</span>
+            </span>
+            <div id="game-step-dots" class="flex items-center gap-1.5">
+              <!-- 6 Punkte -->
+            </div>
+          </div>
+          <span class="text-xl sm:text-2xl" title="Schatztruhe am Ende">🧰</span>
+        </div>
+
+        <!-- Aufgabenkarte -->
+        <div id="task-card" class="flex-1 min-h-0 bg-white rounded-3xl border-4 border-blue-500 shadow-xl p-3 sm:p-5 flex flex-col justify-between gap-3">
+
+          <!-- Kopfzeile: Linksbündiger Vorlese-Button + Fragetext -->
+          <div class="shrink-0 flex items-center gap-3">
+            <button id="btn-speak-task" type="button" title="Aufgabe vorlesen"
+              class="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-amber-300 bg-transparent text-2xl sm:text-3xl flex items-center justify-center">
+              🔊
+            </button>
+            <div class="min-w-0 flex-1">
+              <div id="task-question" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 leading-tight">
+                Welche Zahl ist verliebt in 4?
+              </div>
+              <div id="task-hint-box" class="hidden mt-1.5 text-sm sm:text-base font-bold text-amber-900 bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-1">
+                <!-- Tipp erscheint hier -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Zentrale Darstellung (Gleichung / geteiltes Herz + 10er-Feld) -->
+          <div id="task-visual-area" class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 sm:gap-4">
+            <div id="task-equation" class="font-num text-4xl sm:text-5xl md:text-6xl font-bold text-blue-700 tracking-wide">
+              <!-- Dynamisch befüllt -->
+            </div>
+
+            <!-- 10er-Feld (wird bei Modus 2 ausgeblendet) -->
+            <div id="ten-frame" class="w-full max-w-md sm:max-w-lg grid grid-cols-5 gap-2 sm:gap-3 bg-blue-50 p-2.5 sm:p-3.5 rounded-2xl border-2 border-blue-300">
+              <!-- 10 Felder dynamisch durch JS -->
+            </div>
+          </div>
+
+          <!-- 3 Auswahlkarten (immer vollständig sichtbar ohne Scrollen) -->
+          <div id="options-grid" class="shrink-0 grid grid-cols-3 gap-2 sm:gap-4 pt-1">
+            <!-- 3 Buttons dynamisch durch JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== DAUERHAFTE SPEICHERCODE-LEISTE UNTEN ===================== -->
+  <footer id="bottom-code-bar" class="shrink-0 w-full bg-white/95 border-t-2 border-slate-300 shadow-inner z-20 safe-bottom">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline text-xs sm:text-sm font-bold text-slate-600">Dein Code:</span>
+        <span id="bottom-code-display" class="font-num font-bold text-sm sm:text-base px-2.5 py-1 rounded-xl bg-slate-100 text-slate-900 border-2 border-slate-300 select-text">
+          LZ-0-0-111-0
+        </span>
+        <button id="bottom-copy-btn" type="button"
+          class="btn-3d px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold border-2 border-emerald-500 shadow-sm">
+          📋 Code kopieren
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end max-w-xs sm:max-w-sm">
+        <input id="bottom-code-input" type="text" placeholder="Code eingeben..."
+          class="w-full sm:w-36 md:w-44 px-2.5 py-1.5 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-num text-xs sm:text-sm focus:outline-none focus:border-emerald-500 uppercase" />
+        <button id="bottom-load-btn" type="button"
+          class="btn-3d shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs sm:text-sm font-bold border-2 border-amber-300 shadow-sm">
+          Laden
+        </button>
+      </div>
+    </div>
+    <div id="bottom-code-feedback" class="hidden text-center text-xs font-bold pb-1"></div>
+  </footer>
+
+  <!-- ===================== MODAL: TROPHÄEN ===================== -->
+  <div id="modal-trophies" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white rounded-3xl border-4 border-amber-400 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="bg-amber-400 px-5 py-3 flex items-center justify-between">
+        <h3 class="text-2xl font-bold text-amber-950 flex items-center gap-2">
+          <span>🏆</span> Deine Trophäen
+        </h3>
+        <button id="btn-close-trophies" type="button"
+          class="w-10 h-10 rounded-xl bg-white/70 hover:bg-white text-amber-950 font-bold text-xl flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div id="trophies-list" class="p-4 overflow-y-auto custom-scroll grid grid-cols-2 gap-3">
+        <!-- Dynamisch befüllt -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: VERLASSEN (ROTES KREUZ) ===================== -->
+  <div id="modal-exit" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border-4 border-rose-400 shadow-2xl p-5 sm:p-6 text-center flex flex-col gap-4">
+      <div class="text-5xl">💖</div>
+      <h3 class="text-2xl font-bold text-slate-800">Möchtest du aufhören?</h3>
+      <p class="text-sm sm:text-base text-slate-600">
+        Speichere dir deinen Code, damit du beim nächsten Mal genau hier weiterspielen kannst:
+      </p>
+      <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col items-center gap-2">
+        <div id="exit-code-display" class="font-num text-2xl font-bold text-emerald-900 select-text">
+          LZ-0-0-111-0
+        </div>
+        <button id="exit-copy-btn" type="button"
+          class="btn-3d w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold border-2 border-emerald-500">
+          📋 Code kopieren
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="exit-cancel-btn" type="button"
+          class="btn-3d py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-lg">
+          Weiter spielen
+        </button>
+        <button id="exit-confirm-btn" type="button"
+          class="btn-3d py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-lg border-2 border-rose-400">
+          Zum Start
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: SCHATZTRUHEN-FEIER (LEVEL-ENDE) ===================== -->
+  <div id="modal-celebrate" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border-4 border-amber-400 shadow-2xl p-6 text-center flex flex-col items-center gap-4">
+      <div class="text-6xl animate-float-slow">🧰✨</div>
+      <h3 class="text-3xl font-bold text-emerald-700">Geschafft!</h3>
+      <div id="celebrate-stars" class="text-4xl tracking-widest">⭐⭐⭐</div>
+      <p id="celebrate-text" class="text-lg font-bold text-slate-700">
+        Super gemacht! Du hast die Schatztruhe geöffnet!
+      </p>
+      <div class="flex flex-col w-full gap-2.5 pt-2">
+        <button id="celebrate-next-btn" type="button"
+          class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xl border-2 border-emerald-300 shadow-md">
+          Nächstes Level ➜
+        </button>
+        <button id="celebrate-map-btn" type="button"
+          class="btn-3d w-full py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-base border-2 border-amber-300">
+          Zum Level-Weg
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== JAVASCRIPT LOGIK ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'verliebte_zahlen_save_v2';
+      const defaultState = {
+        points: 0,
+        stars: 0,
+        unlockedLevels: { 1: 1, 2: 1, 3: 1 },
+        heartsFound: 0,
+        soundOn: true
+      };
+
+      let state = loadFromLocalStorage();
+      let currentView = 'start'; // start | modes | map | game
+      let currentMode = 1;       // 1 = BLAU, 2 = LILA, 3 = GRÜN
+      let currentLevel = 1;
+      let currentTaskIndex = 0;  // 0..5
+      let currentTask = null;
+      let attempts = 0;
+      let levelScore = 0;
+      let lastHintSpoken = '';
+      let isAdvancing = false;
+
+      const TROPHIES = [
+        { id: 'first_heart', icon: '💖', title: 'Erstes Herz', desc: '1 Aufgabe richtig gelöst', check: s => s.heartsFound >= 1 },
+        { id: 'points_50', icon: '🌟', title: '50 Punkte', desc: '50 Punkte gesammelt', check: s => s.points >= 50 },
+        { id: 'points_100', icon: '💎', title: '100 Punkte', desc: '100 Punkte gesammelt', check: s => s.points >= 100 },
+        { id: 'stars_5', icon: '⭐', title: '5 Sterne', desc: '5 Sterne erhalten', check: s => s.stars >= 5 },
+        { id: 'stars_10', icon: '🌠', title: '10 Sterne', desc: '10 Sterne erhalten', check: s => s.stars >= 10 },
+        { id: 'first_lvl', icon: '🧰', title: 'Erstes Level', desc: 'Ein ganzes Level geschafft', check: s => (s.unlockedLevels[1] > 1 || s.unlockedLevels[2] > 1 || s.unlockedLevels[3] > 1) },
+        { id: 'all_modes', icon: '🌈', title: 'Entdecker', desc: 'Alle 3 Wege ausprobiert', check: s => (s.unlockedLevels[1] > 1 && s.unlockedLevels[2] > 1 && s.unlockedLevels[3] > 1) },
+        { id: 'master_200', icon: '👑', title: 'Herz-Champion', desc: '200 Punkte gesammelt', check: s => s.points >= 200 }
+      ];
+
+      const el = {
+        topNav: document.getElementById('top-nav'),
+        navHome: document.getElementById('nav-home'),
+        navMap: document.getElementById('nav-map'),
+        navTrophies: document.getElementById('nav-trophies'),
+        navTrophyCount: document.getElementById('nav-trophy-count'),
+        navExit: document.getElementById('nav-exit'),
+        navSound: document.getElementById('nav-sound'),
+        navStars: document.getElementById('nav-stars'),
+        navPoints: document.getElementById('nav-points'),
+
+        viewStart: document.getElementById('view-start'),
+        viewModes: document.getElementById('view-modes'),
+        viewMap: document.getElementById('view-map'),
+        viewGame: document.getElementById('view-game'),
+
+        btnStartApp: document.getElementById('btn-start-app'),
+        startCodeInput: document.getElementById('start-code-input'),
+        startCodeLoadBtn: document.getElementById('start-code-load-btn'),
+        startCodeFeedback: document.getElementById('start-code-feedback'),
+
+        btnSpeakMap: document.getElementById('btn-speak-map'),
+        btnSpeakTask: document.getElementById('btn-speak-task'),
+
+        mapTitle: document.getElementById('map-title'),
+        mapBadge: document.getElementById('map-badge'),
+        mapPathList: document.getElementById('map-path-list'),
+
+        gameProgressBar: document.getElementById('game-progress-bar'),
+        gameLevelBadge: document.getElementById('game-level-badge'),
+        gameStepDots: document.getElementById('game-step-dots'),
+        taskCard: document.getElementById('task-card'),
+        taskQuestion: document.getElementById('task-question'),
+        taskHintBox: document.getElementById('task-hint-box'),
+        taskVisualArea: document.getElementById('task-visual-area'),
+        taskEquation: document.getElementById('task-equation'),
+        tenFrame: document.getElementById('ten-frame'),
+        optionsGrid: document.getElementById('options-grid'),
+
+        bottomCodeDisplay: document.getElementById('bottom-code-display'),
+        bottomCopyBtn: document.getElementById('bottom-copy-btn'),
+        bottomCodeInput: document.getElementById('bottom-code-input'),
+        bottomLoadBtn: document.getElementById('bottom-load-btn'),
+        bottomCodeFeedback: document.getElementById('bottom-code-feedback'),
+
+        modalTrophies: document.getElementById('modal-trophies'),
+        trophiesList: document.getElementById('trophies-list'),
+        btnCloseTrophies: document.getElementById('btn-close-trophies'),
+
+        modalExit: document.getElementById('modal-exit'),
+        exitCodeDisplay: document.getElementById('exit-code-display'),
+        exitCopyBtn: document.getElementById('exit-copy-btn'),
+        exitCancelBtn: document.getElementById('exit-cancel-btn'),
+        exitConfirmBtn: document.getElementById('exit-confirm-btn'),
+
+        modalCelebrate: document.getElementById('modal-celebrate'),
+        celebrateStars: document.getElementById('celebrate-stars'),
+        celebrateText: document.getElementById('celebrate-text'),
+        celebrateNextBtn: document.getElementById('celebrate-next-btn'),
+        celebrateMapBtn: document.getElementById('celebrate-map-btn')
+      };
+
+      // ---------- SPRACHAUSGABE (de-DE, KEINE Klickgeräusche) ----------
+      function speak(text) {
+        if (!state.soundOn || !text) return;
+        // Ein Punkt nach einer Ziffer beendet nur den Satz und macht daraus keine Ordnungszahl.
+        text = String(text).replace(/(\d+)\.(?=\s|$)/g, '$1 ');
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'de-DE';
+          utter.rate = 0.92;
+          utter.pitch = 1.05;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          // Fehler lautlos ignorieren
+        }
+      }
+
+      // ---------- SPEICHERCODE (LZ-, abwärtskompatibel zu FH-) ----------
+      function encodeSaveCode(s) {
+        const p = Math.max(0, Math.floor(s.points)).toString(36).toUpperCase();
+        const st = Math.max(0, Math.floor(s.stars)).toString(36).toUpperCase();
+        const l1 = Math.max(1, Math.floor(s.unlockedLevels[1] || 1)).toString(36).toUpperCase();
+        const l2 = Math.max(1, Math.floor(s.unlockedLevels[2] || 1)).toString(36).toUpperCase();
+        const l3 = Math.max(1, Math.floor(s.unlockedLevels[3] || 1)).toString(36).toUpperCase();
+        const hf = Math.max(0, Math.floor(s.heartsFound || 0)).toString(36).toUpperCase();
+        return `LZ-${p}-${st}-${l1}${l2}${l3}-${hf}`;
+      }
+
+      function decodeSaveCode(raw) {
+        if (!raw) return null;
+        const clean = raw.trim().toUpperCase().replace(/\s+/g, '');
+        if (!clean.startsWith('LZ-') && !clean.startsWith('FH-')) return null;
+        const parts = clean.split('-');
+        if (parts.length < 4) return null;
+        try {
+          const points = parseInt(parts[1], 36);
+          const stars = parseInt(parts[2], 36);
+          const lvlBlock = parts[3];
+          if (isNaN(points) || isNaN(stars) || lvlBlock.length < 3) return null;
+          return {
+            points: Math.max(0, points),
+            stars: Math.max(0, stars),
+            unlockedLevels: {
+              1: Math.max(1, parseInt(lvlBlock[0], 36) || 1),
+              2: Math.max(1, parseInt(lvlBlock[1], 36) || 1),
+              3: Math.max(1, parseInt(lvlBlock[2], 36) || 1)
+            },
+            heartsFound: Math.max(0, parts[4] ? (parseInt(parts[4], 36) || 0) : 0)
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('finas_herzwiese_save_v1');
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            points: Number(parsed.points) || 0,
+            stars: Number(parsed.stars) || 0,
+            unlockedLevels: {
+              1: Number(parsed.unlockedLevels && parsed.unlockedLevels[1]) || 1,
+              2: Number(parsed.unlockedLevels && parsed.unlockedLevels[2]) || 1,
+              3: Number(parsed.unlockedLevels && parsed.unlockedLevels[3]) || 1
+            },
+            heartsFound: Number(parsed.heartsFound) || 0,
+            soundOn: parsed.soundOn !== false
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function copyTextToClipboard(text, btnElement) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (e) {}
+        if (btnElement) {
+          const oldText = btnElement.textContent;
+          btnElement.textContent = 'Kopiert! ✅';
+          setTimeout(() => { btnElement.textContent = oldText; }, 1600);
+        }
+      }
+
+      function showCodeFeedback(targetEl, message, isSuccess) {
+        targetEl.textContent = message;
+        targetEl.className = `mt-1.5 text-xs sm:text-sm font-bold ${isSuccess ? 'text-emerald-700' : 'text-rose-600'}`;
+        targetEl.classList.remove('hidden');
+        setTimeout(() => { targetEl.classList.add('hidden'); }, 3200);
+      }
+
+      function handleLoadCode(inputEl, feedbackEl) {
+        const decoded = decodeSaveCode(inputEl.value);
+        if (!decoded) {
+          showCodeFeedback(feedbackEl, 'Dieser Code stimmt leider nicht. Bitte prüfe ihn.', false);
+          return;
+        }
+        state.points = decoded.points;
+        state.stars = decoded.stars;
+        state.unlockedLevels = decoded.unlockedLevels;
+        state.heartsFound = decoded.heartsFound;
+        saveToLocalStorage();
+        updateHeaderAndCodes();
+        showCodeFeedback(feedbackEl, 'Super! Dein Spielstand wurde geladen! ✅', true);
+        inputEl.value = '';
+        if (currentView === 'map') renderMap();
+        if (currentView === 'modes') updateModeCards();
+      }
+
+      // ---------- UI & FARBTHEMA ----------
+      function updateHeaderAndCodes() {
+        const code = encodeSaveCode(state);
+        el.navStars.textContent = state.stars;
+        el.navPoints.textContent = state.points;
+        el.navSound.textContent = state.soundOn ? '🔊' : '🔇';
+        el.bottomCodeDisplay.textContent = code;
+        el.exitCodeDisplay.textContent = code;
+        el.navTrophyCount.textContent = TROPHIES.filter(t => t.check(state)).length;
+      }
+
+      function applyTheme() {
+        document.body.classList.remove(
+          'from-sky-200', 'via-emerald-50', 'to-emerald-100',
+          'from-blue-200', 'via-blue-100', 'to-blue-200',
+          'from-purple-200', 'via-purple-100', 'to-purple-200',
+          'from-emerald-200', 'via-emerald-100', 'to-emerald-200'
+        );
+        el.topNav.classList.remove('bg-blue-600', 'bg-purple-600', 'bg-emerald-600');
+
+        if (currentView === 'map' || currentView === 'game') {
+          if (currentMode === 1) {
+            el.topNav.classList.add('bg-blue-600');
+            document.body.classList.add('from-blue-200', 'via-blue-100', 'to-blue-200');
+          } else if (currentMode === 2) {
+            el.topNav.classList.add('bg-purple-600');
+            document.body.classList.add('from-purple-200', 'via-purple-100', 'to-purple-200');
+          } else {
+            el.topNav.classList.add('bg-emerald-600');
+            document.body.classList.add('from-emerald-200', 'via-emerald-100', 'to-emerald-200');
+          }
+        } else {
+          el.topNav.classList.add('bg-emerald-600');
+          document.body.classList.add('from-sky-200', 'via-emerald-50', 'to-emerald-100');
+        }
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        el.viewStart.classList.add('hidden');
+        el.viewModes.classList.add('hidden');
+        el.viewMap.classList.add('hidden');
+        el.viewGame.classList.add('hidden');
+
+        if (viewName === 'start') {
+          el.topNav.classList.add('hidden');
+          el.viewStart.classList.remove('hidden');
+        } else {
+          el.topNav.classList.remove('hidden');
+          if (viewName === 'modes') {
+            el.navMap.classList.add('hidden');
+            el.viewModes.classList.remove('hidden');
+            updateModeCards();
+          } else if (viewName === 'map') {
+            el.navMap.classList.add('hidden');
+            el.viewMap.classList.remove('hidden');
+            renderMap();
+          } else if (viewName === 'game') {
+            el.navMap.classList.remove('hidden');
+            el.viewGame.classList.remove('hidden');
+          }
+        }
+        applyTheme();
+        updateHeaderAndCodes();
+      }
+
+      function updateModeCards() {
+        document.getElementById('mode-1-progress').innerHTML = `Level <span class="font-num">${state.unlockedLevels[1]}</span>`;
+        document.getElementById('mode-2-progress').innerHTML = `Level <span class="font-num">${state.unlockedLevels[2]}</span>`;
+        document.getElementById('mode-3-progress').innerHTML = `Level <span class="font-num">${state.unlockedLevels[3]}</span>`;
+      }
+
+      function getModeTitle(mode) {
+        if (mode === 1) return 'Welche Zahl ist verliebt in …?';
+        if (mode === 2) return 'Welches Paar ist verliebt?';
+        return 'Wie viele fehlen bis 10?';
+      }
+
+      // ---------- LEVEL-PFAD ----------
+      function renderMap() {
+        el.mapTitle.textContent = getModeTitle(currentMode);
+        if (currentMode === 1) {
+          el.mapTitle.className = 'text-2xl sm:text-3xl font-bold text-blue-900';
+          el.mapBadge.className = 'text-sm sm:text-base font-bold px-3 py-1.5 rounded-2xl bg-white/90 border-2 border-blue-400 text-blue-900 shadow-sm';
+        } else if (currentMode === 2) {
+          el.mapTitle.className = 'text-2xl sm:text-3xl font-bold text-purple-900';
+          el.mapBadge.className = 'text-sm sm:text-base font-bold px-3 py-1.5 rounded-2xl bg-white/90 border-2 border-purple-400 text-purple-900 shadow-sm';
+        } else {
+          el.mapTitle.className = 'text-2xl sm:text-3xl font-bold text-emerald-900';
+          el.mapBadge.className = 'text-sm sm:text-base font-bold px-3 py-1.5 rounded-2xl bg-white/90 border-2 border-emerald-400 text-emerald-900 shadow-sm';
+        }
+
+        const unlockedMax = state.unlockedLevels[currentMode] || 1;
+        const totalToShow = Math.max(10, unlockedMax + 4);
+        el.mapPathList.innerHTML = '';
+
+        for (let lvl = 1; lvl <= totalToShow; lvl++) {
+          const isUnlocked = lvl <= unlockedMax;
+          const isCurrent = lvl === unlockedMax;
+          const offsets = ['translate-x-0', 'translate-x-10 sm:translate-x-16', 'translate-x-0', '-translate-x-10 sm:-translate-x-16'];
+          const offsetClass = offsets[(lvl - 1) % 4];
+
+          const baseColor = currentMode === 1
+            ? 'bg-blue-600 border-blue-300 text-white'
+            : currentMode === 2
+              ? 'bg-purple-600 border-purple-300 text-white'
+              : 'bg-emerald-600 border-emerald-300 text-white';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !isUnlocked;
+          btn.className = `btn-3d relative ${offsetClass} w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 shadow-lg flex flex-col items-center justify-center font-bold ${
+            isUnlocked
+              ? `${baseColor} ${isCurrent ? 'ring-4 ring-amber-300' : ''}`
+              : 'bg-slate-200 border-slate-300 text-slate-400 cursor-not-allowed'
+          }`;
+
+          const icon = !isUnlocked ? '🔒' : (lvl < unlockedMax ? '⭐' : '🧰');
+          btn.innerHTML = `
+            <span class="text-xl sm:text-2xl leading-none">${icon}</span>
+            <span class="font-num text-xl sm:text-2xl leading-none mt-1">${lvl}</span>
+          `;
+
+          if (isUnlocked) {
+            btn.addEventListener('click', () => startLevel(currentMode, lvl));
+          }
+          el.mapPathList.appendChild(btn);
+        }
+      }
+
+      // ---------- AUFGABENGENERATOR ----------
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function generateTask(mode) {
+        const a = randInt(0, 10);
+        const b = 10 - a;
+
+        if (mode === 1) {
+          // Aufgabe 1 (BLAU): Welche Zahl ist verliebt in [a]? (OHNE Plusaufgabe, rotes & blaues Herz)
+          const distractors = new Set();
+          while (distractors.size < 2) {
+            const d = randInt(0, 10);
+            if (d !== b) distractors.add(d);
+          }
+          const options = shuffle([b, ...distractors]).map(val => ({
+            label: `${val}`,
+            isCorrect: val === b
+          }));
+          return {
+            mode,
+            a,
+            b,
+            questionText: `Welche Zahl ist verliebt in ${a}?`,
+            spokenText: `Welche Zahl ist verliebt in ${a}?`,
+            hintText: 'Zähle die blauen Herzen im 10er-Feld!',
+            equationHtml: `
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-5 max-w-full">
+                <div class="w-16 h-16 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-rose-100 border-4 border-rose-500 shadow-md flex items-center justify-center">
+                  <span class="font-num text-3xl sm:text-6xl font-bold text-rose-700">${a}</span>
+                </div>
+                <span class="text-3xl sm:text-5xl text-rose-500">❤️</span>
+                <div class="w-16 h-16 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-blue-100 border-4 border-blue-500 border-dashed shadow-md flex items-center justify-center">
+                  <span class="font-num text-3xl sm:text-6xl font-bold text-blue-700">?</span>
+                </div>
+              </div>
+            `,
+            options
+          };
+        }
+
+        if (mode === 2) {
+          // Aufgabe 2 (LILA): Welches Paar ist verliebt? (Herz statt &, KEINE 10 Herzen)
+          const wrongPairs = [];
+          const usedKeys = new Set([`${a}-${b}`, `${b}-${a}`]);
+          while (wrongPairs.length < 2) {
+            const x = randInt(0, 9);
+            const y = randInt(0, 9);
+            const key = `${x}-${y}`;
+            if (x + y !== 10 && x + y <= 12 && !usedKeys.has(key)) {
+              usedKeys.add(key);
+              wrongPairs.push({ x, y });
+            }
+          }
+          const options = shuffle([
+            { x: a, y: b, label: `${a} ❤️ ${b}`, isCorrect: true },
+            { x: wrongPairs[0].x, y: wrongPairs[0].y, label: `${wrongPairs[0].x} ❤️ ${wrongPairs[0].y}`, isCorrect: false },
+            { x: wrongPairs[1].x, y: wrongPairs[1].y, label: `${wrongPairs[1].x} ❤️ ${wrongPairs[1].y}`, isCorrect: false }
+          ]);
+          return {
+            mode,
+            a,
+            b,
+            questionText: 'Welches Paar ist verliebt?',
+            spokenText: 'Welches Paar ist verliebt?',
+            hintText: 'Ein verliebtes Paar ergibt zusammen 10.',
+            equationHtml: '',
+            options
+          };
+        }
+
+        // Aufgabe 3 (GRÜN): Wie viele fehlen bis 10? (echte leere Felder)
+        const distractors = new Set();
+        while (distractors.size < 2) {
+          const d = randInt(0, 10);
+          if (d !== b) distractors.add(d);
+        }
+        const options = shuffle([b, ...distractors]).map(val => ({
+          label: `${val}`,
+          isCorrect: val === b
+        }));
+        return {
+          mode,
+          a,
+          b,
+          questionText: 'Wie viele fehlen bis 10?',
+          spokenText: `Wie viele fehlen bis 10? ${a} plus wie viel ist 10?`,
+          hintText: 'Zähle im 10er-Feld die leeren Felder!',
+          equationHtml: `<span class="text-emerald-700">${a}</span> <span class="text-emerald-700">+</span> <span class="inline-block px-3 py-0.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-700">?</span> <span class="text-emerald-700">=</span> <span class="text-emerald-700">10</span>`,
+          options
+        };
+      }
+
+      // ---------- SPIELSTEUERUNG ----------
+      function startLevel(mode, level) {
+        currentMode = mode;
+        currentLevel = level;
+        currentTaskIndex = 0;
+        levelScore = 0;
+        switchView('game');
+        loadTask();
+      }
+
+      function renderStepDots() {
+        el.gameStepDots.innerHTML = '';
+        const doneClass = currentMode === 1
+          ? 'bg-blue-600 border-blue-700'
+          : currentMode === 2
+            ? 'bg-purple-600 border-purple-700'
+            : 'bg-emerald-600 border-emerald-700';
+
+        for (let i = 0; i < 6; i++) {
+          const dot = document.createElement('div');
+          const done = i < currentTaskIndex;
+          const active = i === currentTaskIndex;
+          dot.className = `w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 ${
+            done
+              ? doneClass
+              : active
+                ? 'bg-amber-300 border-amber-500 scale-125'
+                : 'bg-slate-200 border-slate-300'
+          }`;
+          el.gameStepDots.appendChild(dot);
+        }
+      }
+
+      function renderTenFrame(task) {
+        if (task.mode === 2) {
+          el.tenFrame.classList.add('hidden');
+          return;
+        }
+        el.tenFrame.classList.remove('hidden');
+        el.tenFrame.innerHTML = '';
+
+        if (task.mode === 1) {
+          el.tenFrame.className = 'w-full max-w-sm sm:max-w-lg grid grid-cols-5 gap-1.5 sm:gap-3 bg-blue-50 p-2 sm:p-3.5 rounded-2xl border-2 border-blue-300';
+        } else {
+          el.tenFrame.className = 'w-full max-w-sm sm:max-w-lg grid grid-cols-5 gap-1.5 sm:gap-3 bg-emerald-300 p-2 sm:p-3.5 rounded-2xl border-2 border-emerald-500';
+        }
+
+        for (let i = 0; i < 10; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'aspect-square rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center text-2xl sm:text-3xl shadow-sm';
+          if (task.mode === 1) {
+            // [a] rote Herzen + [10-a] blaue Herzen
+            cell.innerHTML = i < task.a ? '❤️' : '💙';
+          } else {
+            // [a] rote Herzen + [10-a] KOMPLETT LEERE Felder
+            cell.innerHTML = i < task.a ? '❤️' : '';
+          }
+          el.tenFrame.appendChild(cell);
+        }
+      }
+
+      function loadTask() {
+        attempts = 0;
+        isAdvancing = false;
+        lastHintSpoken = '';
+        currentTask = generateTask(currentMode);
+
+        // Farben je Modus setzen
+        if (currentMode === 1) {
+          el.gameProgressBar.className = 'shrink-0 flex items-center justify-between gap-2 bg-white/90 rounded-2xl px-3 sm:px-4 py-2 border-2 border-blue-400 shadow-sm';
+          el.gameLevelBadge.className = 'font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-xl bg-blue-100 text-blue-900';
+          el.taskCard.className = 'flex-1 min-h-0 overflow-y-auto custom-scroll bg-white rounded-3xl border-4 border-blue-500 shadow-xl p-3 sm:p-5 flex flex-col justify-start gap-3';
+          el.taskVisualArea.className = 'w-full flex-none flex flex-col items-center justify-center gap-2 sm:gap-4';
+          el.taskEquation.classList.remove('hidden');
+        } else if (currentMode === 2) {
+          el.gameProgressBar.className = 'shrink-0 flex items-center justify-between gap-2 bg-white/90 rounded-2xl px-3 sm:px-4 py-2 border-2 border-purple-400 shadow-sm';
+          el.gameLevelBadge.className = 'font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-xl bg-purple-100 text-purple-900';
+          // Keine große Lücke zwischen Frage und Antwortkarten!
+          el.taskCard.className = 'flex-1 min-h-0 bg-white rounded-3xl border-4 border-purple-500 shadow-xl p-3 sm:p-4 flex flex-col justify-start gap-4 sm:gap-5';
+          el.taskVisualArea.className = 'hidden';
+          el.taskEquation.classList.add('hidden');
+        } else {
+          el.gameProgressBar.className = 'shrink-0 flex items-center justify-between gap-2 bg-white/90 rounded-2xl px-3 sm:px-4 py-2 border-2 border-emerald-400 shadow-sm';
+          el.gameLevelBadge.className = 'font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-xl bg-emerald-100 text-emerald-900';
+          el.taskCard.className = 'flex-1 min-h-0 overflow-y-auto custom-scroll bg-white rounded-3xl border-4 border-emerald-500 shadow-xl p-3 sm:p-5 flex flex-col justify-start gap-3';
+          el.taskVisualArea.className = 'w-full flex-none flex flex-col items-center justify-center gap-2 sm:gap-4';
+          el.taskEquation.classList.remove('hidden');
+        }
+
+        el.gameLevelBadge.innerHTML = `Level <span class="font-num">${currentLevel}</span>`;
+        el.taskQuestion.textContent = currentTask.questionText;
+        el.taskHintBox.classList.add('hidden');
+        el.taskHintBox.textContent = '';
+        el.taskEquation.innerHTML = currentTask.equationHtml;
+
+        renderStepDots();
+        renderTenFrame(currentTask);
+
+        // 3 Antwortkarten
+        el.optionsGrid.innerHTML = '';
+        const optStyle = currentMode === 1
+          ? 'bg-blue-50 hover:bg-blue-100 border-blue-400 text-blue-900 py-3 sm:py-6 text-2xl sm:text-4xl'
+          : currentMode === 2
+            ? 'bg-purple-50 hover:bg-purple-100 border-purple-400 text-purple-900 py-8 sm:py-12 text-3xl sm:text-5xl'
+            : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-400 text-emerald-900 py-3 sm:py-6 text-2xl sm:text-4xl';
+
+        currentTask.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-3d font-num font-bold rounded-2xl border-4 shadow-md flex items-center justify-center gap-1.5 sm:gap-2 ${optStyle}`;
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => handleOptionClick(btn, opt));
+          el.optionsGrid.appendChild(btn);
+        });
+
+        speak(currentTask.spokenText);
+      }
+
+      function handleOptionClick(btn, opt) {
+        if (isAdvancing || btn.disabled) return;
+        attempts++;
+
+        if (opt.isCorrect) {
+          isAdvancing = true;
+          const earned = attempts === 1 ? 10 : attempts === 2 ? 5 : 0;
+          state.points += earned;
+          state.heartsFound += 1;
+          levelScore += earned;
+          saveToLocalStorage();
+          updateHeaderAndCodes();
+
+          btn.classList.remove('animate-wrong');
+          btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-300', 'animate-correct');
+          el.taskHintBox.textContent = earned > 0 ? `Richtig! +${earned} Punkte! 🎉` : 'Richtig! Super gelöst! 🎉';
+          el.taskHintBox.className = 'mt-1.5 text-sm sm:text-base font-bold text-emerald-900 bg-emerald-100 border-2 border-emerald-400 rounded-xl px-3 py-1';
+          el.taskHintBox.classList.remove('hidden');
+
+          speak('Super! Das ist richtig!');
+
+          Array.from(el.optionsGrid.children).forEach(c => { c.disabled = true; });
+          setTimeout(() => {
+            currentTaskIndex++;
+            if (currentTaskIndex >= 6) {
+              finishLevel();
+            } else {
+              loadTask();
+            }
+          }, 950);
+        } else {
+          // Falsch: Rütteln, sperren, Tipp OHNE Lösungsverrat anzeigen & vorlesen
+          btn.disabled = true;
+          btn.classList.add('animate-wrong', 'bg-rose-100', 'border-rose-400', 'text-rose-600', 'opacity-70', 'cursor-not-allowed');
+
+          let tipText = currentTask.hintText;
+          if (currentMode === 2) {
+            const sum = opt.x + opt.y;
+            tipText = `Ein verliebtes Paar ergibt zusammen 10. ${opt.x} und ${opt.y} ergeben zusammen ${sum}.`;
+          }
+          lastHintSpoken = tipText;
+
+          el.taskHintBox.textContent = `Tipp: ${tipText}`;
+          el.taskHintBox.className = 'mt-1.5 text-sm sm:text-base font-bold text-amber-900 bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-1';
+          el.taskHintBox.classList.remove('hidden');
+
+          speak(tipText);
+        }
+      }
+
+      // ---------- LEVEL-ABSCHLUSS ----------
+      function launchConfetti() {
+        const colors = ['#f43f5e', '#3b82f6', '#a855f7', '#10b981', '#f59e0b'];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece rounded-sm';
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.width = `${8 + Math.random() * 8}px`;
+          piece.style.height = `${8 + Math.random() * 8}px`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+          piece.style.animationDelay = `${Math.random() * 0.4}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 4500);
+        }
+      }
+
+      function finishLevel() {
+        const earnedStars = levelScore >= 50 ? 3 : levelScore >= 30 ? 2 : 1;
+        state.stars += earnedStars;
+        if (currentLevel >= (state.unlockedLevels[currentMode] || 1)) {
+          state.unlockedLevels[currentMode] = currentLevel + 1;
+        }
+        saveToLocalStorage();
+        updateHeaderAndCodes();
+
+        el.celebrateStars.textContent = '⭐'.repeat(earnedStars);
+        el.celebrateText.textContent = `Super! Du hast ${earnedStars} Sterne und ${levelScore} Punkte in Level ${currentLevel} gesammelt!`;
+        el.modalCelebrate.classList.remove('hidden');
+        launchConfetti();
+        speak(`Juhu! Du hast die Schatztruhe geöffnet und ${earnedStars} Sterne gewonnen!`);
+      }
+
+      // ---------- TROPHÄEN ----------
+      function openTrophies() {
+        el.trophiesList.innerHTML = '';
+        TROPHIES.forEach(t => {
+          const unlocked = t.check(state);
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-1 ${
+            unlocked
+              ? 'bg-amber-50 border-amber-300 text-slate-800 shadow-sm'
+              : 'bg-slate-100 border-slate-200 text-slate-400 opacity-70'
+          }`;
+          card.innerHTML = `
+            <div class="text-4xl">${unlocked ? t.icon : '🔒'}</div>
+            <div class="font-bold text-sm sm:text-base">${t.title}</div>
+            <div class="text-xs leading-snug">${t.desc}</div>
+          `;
+          el.trophiesList.appendChild(card);
+        });
+        el.modalTrophies.classList.remove('hidden');
+      }
+
+      // ---------- EVENT LISTENER ----------
+      el.btnStartApp.addEventListener('click', () => switchView('modes'));
+      el.startCodeLoadBtn.addEventListener('click', () => handleLoadCode(el.startCodeInput, el.startCodeFeedback));
+      el.startCodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLoadCode(el.startCodeInput, el.startCodeFeedback);
+      });
+
+      el.bottomCopyBtn.addEventListener('click', () => copyTextToClipboard(encodeSaveCode(state), el.bottomCopyBtn));
+      el.bottomLoadBtn.addEventListener('click', () => handleLoadCode(el.bottomCodeInput, el.bottomCodeFeedback));
+      el.bottomCodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLoadCode(el.bottomCodeInput, el.bottomCodeFeedback);
+      });
+
+      el.navHome.addEventListener('click', () => switchView('modes'));
+      el.navMap.addEventListener('click', () => switchView('map'));
+      el.navTrophies.addEventListener('click', openTrophies);
+      el.btnCloseTrophies.addEventListener('click', () => el.modalTrophies.classList.add('hidden'));
+
+      el.navSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        if (!state.soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        saveToLocalStorage();
+        updateHeaderAndCodes();
+      });
+
+      el.navExit.addEventListener('click', () => {
+        el.exitCodeDisplay.textContent = encodeSaveCode(state);
+        el.modalExit.classList.remove('hidden');
+      });
+      el.exitCopyBtn.addEventListener('click', () => copyTextToClipboard(encodeSaveCode(state), el.exitCopyBtn));
+      el.exitCancelBtn.addEventListener('click', () => el.modalExit.classList.add('hidden'));
+      el.exitConfirmBtn.addEventListener('click', () => {
+        el.modalExit.classList.add('hidden');
+        switchView('start');
+      });
+
+      el.celebrateNextBtn.addEventListener('click', () => {
+        el.modalCelebrate.classList.add('hidden');
+        startLevel(currentMode, currentLevel + 1);
+      });
+      el.celebrateMapBtn.addEventListener('click', () => {
+        el.modalCelebrate.classList.add('hidden');
+        switchView('map');
+      });
+
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          currentMode = Number(card.getAttribute('data-mode'));
+          switchView('map');
+          speak(getModeTitle(currentMode));
+        });
+      });
+
+      el.btnSpeakMap.addEventListener('click', () => speak(`${getModeTitle(currentMode)}. Wähle ein Level auf dem Weg.`));
+      el.btnSpeakTask.addEventListener('click', () => {
+        if (!currentTask) return;
+        const hintVisible = !el.taskHintBox.classList.contains('hidden');
+        if (hintVisible && lastHintSpoken) {
+          speak(`${currentTask.spokenText} Tipp: ${lastHintSpoken}`);
+        } else {
+          speak(currentTask.spokenText);
+        }
+      });
+
+      window.addEventListener('load', () => {
+        updateHeaderAndCodes();
+        switchView('start');
+      });
+    })();
+  </script>
+</body>
+</html>
